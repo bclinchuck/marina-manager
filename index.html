@@ -8,28 +8,36 @@
 </head>
 <body>
     <div id="game-container">
-        <!-- Top Status Bar -->
-        <header id="hud">
-            <div class="hud-item">Dockmaster Dashboard</div>
-            <div class="hud-item">Day: <span id="day-counter">1</span></div>
-            <div class="hud-item">Time: <span id="clock">8:00 AM</span></div>
-            <div class="hud-item">Money: $<span id="money">1000</span></div>
-            <div class="hud-item">Queue: <span id="queue-count">0</span> boats</div>
-        </header>
 
-        <!-- Main Game Area -->
+        <!-- Main Game Area (Fullscreen Canvas Map) -->
         <main id="main-layout">
-            <!-- Incoming Arrivals Panel -->
-            <section id="incoming-panel">
-                <h2>Incoming Arrivals</h2>
-                <div id="incoming-list"></div>
-            </section>
-
-            <!-- Marina Map / Canvas Area -->
             <section id="map-panel">
-                <canvas id="marina-canvas" width="700" height="540"></canvas>
+                <canvas id="marina-canvas" width="1020" height="580"></canvas>
+
+                <button id="end-day-btn" onclick="manualEndDay()">
+                    End Day
+                </button>
             </section>
         </main>
+
+    <!-- End Day Confirmation Modal -->
+    <div id="end-day-modal" class="modal hidden">
+        <div class="modal-content">
+            <h2>End Day Early?</h2>
+
+            <p>Are you sure you want to end the day?</p>
+
+            <p id="end-day-warning"></p>
+
+            <button onclick="confirmEndDay()">
+                End Day
+            </button>
+
+            <button id="cancel-end-day" onclick="cancelEndDay()">
+                Continue Playing
+            </button>
+        </div>
+    </div>
 
         <!-- End of Day / Shop Modal -->
         <div id="shop-modal" class="modal hidden">
@@ -37,14 +45,22 @@
                 <h2>End of Day Summary</h2>
                 <p id="summary-text"></p>
                 <h3>Dockmaster Upgrade Shop</h3>
-                <div id="shop-items">
-                    <button id="buy-slip-btn" onclick="buySlip()">Expand Marina: Buy New Slip ($500)</button>
-                </div>
+                
+    <button onclick="openHiring(false)">Hire a dockhand</button>
                 <button id="next-day-btn" onclick="startNextDay()">Start Next Day</button>
             </div>
         </div>
     </div>
 
+    <div id="hire-modal" class="modal hidden">
+        <div class="modal-content hire">
+            <h2 id="hire-title"></h2>
+            <div id="candidates"></div>
+            <button id="hire-cancel" onclick="closeHiring()">Back without hiring</button>
+        </div>
+    </div>
+
+    <script src="staff.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

@@ -15,8 +15,8 @@ body {
 }
 
 #game-container {
-    width: 1080px;
-    height: 660px;
+    width: 1060px;
+    height: 610px;
     background-color: #111827;
     border-radius: 12px;
     box-shadow: 0 25px 30px -5px rgb(0 0 0 / 0.7);
@@ -42,76 +42,12 @@ body {
     display: flex;
     flex: 1;
     padding: 15px;
-    gap: 15px;
     background: #0f172a;
-}
-
-#incoming-panel {
-    width: 300px;
-    background-color: #1e293b;
-    border: 1px solid #334155;
-    border-radius: 8px;
-    padding: 12px;
-    display: flex;
-    flex-direction: column;
-}
-
-#incoming-panel h2 {
-    font-size: 0.9rem;
-    margin-bottom: 10px;
-    color: #94a3b8;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-}
-
-#incoming-list {
-    flex: 1;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding-right: 4px;
-}
-
-.boat-card {
-    background: #0f172a;
-    border: 1px solid #475569;
-    border-left: 5px solid #38bdf8;
-    padding: 10px;
-    border-radius: 6px;
-    cursor: grab;
-    transition: transform 0.1s, border-color 0.2s;
-}
-
-.boat-card:hover {
-    border-color: #38bdf8;
-    transform: translateY(-2px);
-}
-
-.boat-card.dragging {
-    opacity: 0.4;
-}
-
-.boat-header {
-    display: flex;
-    justify-content: space-between;
+    justify-content: center;
     align-items: center;
-    margin-bottom: 4px;
-}
-
-.boat-title {
-    font-weight: bold;
-    font-size: 0.9rem;
-    color: #f1f5f9;
-}
-
-.boat-specs {
-    font-size: 0.8rem;
-    color: #94a3b8;
 }
 
 #map-panel {
-    flex: 1;
     background-color: #162032;
     border: 1px solid #334155;
     border-radius: 8px;
@@ -123,7 +59,6 @@ body {
 }
 
 #marina-canvas {
-    background-color: #0284c7; /* Water blue base */
     border-radius: 4px;
     cursor: crosshair;
 }
@@ -167,4 +102,52 @@ body {
 
 .modal-content button:hover {
     background-color: #7dd3fc;
+}
+
+/* Hiring screen */
+.modal-content.hire { width: 600px; }
+#candidates { display: flex; gap: 12px; }
+.modal-content .candidate {
+    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px;
+    background: #0f172a; color: #f8fafc; border: 2px solid #475569; font-weight: normal; font-size: 0.85rem;
+}
+.modal-content .candidate:hover { background: #0f172a; border-color: #facc15; }
+.modal-content .candidate:disabled { opacity: 0.45; cursor: not-allowed; }
+.candidate b { display: block; color: #facc15; letter-spacing: 2px; }
+.candidate em { font-style: normal; font-weight: bold; color: #4ade80; font-size: 1.1rem; }
+.face { width: 90px; height: 130px; background: url(assets/dockhands.png); image-rendering: pixelated; }
+
+#end-day-btn {
+    position: absolute;
+    bottom: 3px;
+    right: 15px;
+    background-color: #d97979;
+    color: white;
+    border: 1px solid #f87171;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#end-day-btn:hover {
+    background-color: #d97979;
+}
+
+#end-day-warning {
+    color: #facc15;
+}
+
+#cancel-end-day {
+    background-color: #475569;
+    color: #f8fafc;
+}
+
+#cancel-end-day:hover {
+    background-color: #64748b;
+}
+
+#end-day-modal {
+    z-index: 100;
 }
