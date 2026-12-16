@@ -11,7 +11,9 @@ const NAMES = [
   'Camila', 'Harper', 'Luna', 'Eleanor', 'Violet', 'Aurora', 'Elizabeth', 'Eliana', 'Hazel', 'Chloe',
   'Ellie', 'Nora', 'Gianna', 'Lily', 'Emily', 'Aria', 'Scarlett', 'Willow', 'Penelope', 'Zoe',
   'Ella', 'Avery', 'Elena', 'Abigail', 'Mila', 'Lucy', 'Isla', 'Ivy', 'Layla', 'Delilah',
-  'Riley', 'Lainey', 'Nova', 'Grace', 'Goldie', 'Winter', 'Arabella', 'Anastasia', 'Myla', 'Leah'
+  'Riley', 'Lainey', 'Nova', 'Grace', 'Goldie', 'Winter', 'Arabella', 'Anastasia', 'Myla', 'Leah',
+  'Trey', 'Angus', 'Eden', 'Brandon', 'Ralph', 'Drew', 'Adam', 'Camden', 'Hailey', 'Jordan',
+  'Tyler', 'Hannah', 'Chase', 'Marshall', 'Zack', 'Christian', 'McCall'
 ];
 const DIRS = { down: 0, left: 1, right: 2, up: 3 };
 let staff = [];
@@ -28,8 +30,18 @@ function hireCost(c) {
     return Math.round((150 + 100 * Math.pow(avg, 1.5)) * (0.85 + Math.random() * 0.3) / 10) * 10;
 }
 
+// Named dockhands have their own sprites (rows in dockhands.png, 3 per person)
+const SPECIAL_LOOKS = { McCall: 2, Christian: 3, Hannah: 4, Owen: 5, Brandon: 6 };
+const recentNames = [];
+
 function makeCandidate(min, max) {
-    const c = { name: NAMES[rand(0, NAMES.length - 1)], look: rand(0, 1),
+    // No repeats: skip hired names and the other two cards on this screen
+    const taken = [...staff.map(d => d.name), ...recentNames.slice(-2)];
+    const pool = NAMES.filter(n => !taken.includes(n));
+    const name = pool[rand(0, pool.length - 1)];
+    recentNames.push(name);
+
+    const c = { name, look: SPECIAL_LOOKS[name] ?? rand(0, 1),
         experience: rand(min, max), service: rand(min, max), speed: rand(min, max) };
     c.cost = hireCost(c);
     return c;
@@ -62,6 +74,9 @@ function openHiring(isFree) {
             <span>Experience <b>${stars(c.experience)}</b></span>
             <span>Service <b>${stars(c.service)}</b></span>
             <span>Speed <b>${stars(c.speed)}</b></span>
+            <div class="tip-bonus">
+                +${(c.service - 1) * 10}% Tip Chance
+            </div>
             <em>${c.hired ? 'HIRED' : (isFree ? 'Free' : '$' + c.cost)}</em>`;
         card.onclick = () => {
             if (c.hired) return;
@@ -113,7 +128,8 @@ function startTending(d) {
     d.dir = d.slip.x < 500 ? 'right' : 'left';
     boat.dockedAt = gameState.timeMinutes;                      // fueling clock starts now
     d.timeLeft = boat.isShortStay ? boat.stayDuration : 26 - 2 * d.experience;  // transient: 16-24 min
-    const roll = Math.random() * 100;
+    const tipMultiplier = 1 + (d.service - 1) * 0.10;
+    const roll = Math.random() * 100 / tipMultiplier;
     let tip = 0;
     let rarity = "";
 
@@ -141,7 +157,12 @@ function startTending(d) {
     }
 
     if (tip > 0) {
-        gameState.money += tip;
+        gameState.dailyTips += tip;
+        if (!gameState.dailyDockhandTips[d.name]) {
+            gameState.dailyDockhandTips[d.name] = 0;
+        }
+
+        gameState.dailyDockhandTips[d.name] += tip;
         showToast(`${d.name} earned a $${tip} ${rarity} tip!`);
     }
 }

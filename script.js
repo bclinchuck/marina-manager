@@ -1,6 +1,9 @@
 let gameState = {
     day: 1,
     money: 500,
+    dailyDockFees: 0,
+    dailyTips: 0,
+    dailyDockhandTips: {},
     timeMinutes: 480,       // 8:00 AM
     maxTimeMinutes: 1200,   // 8:00 PM
     dayBoatsPool: [],       
@@ -84,6 +87,9 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 
 function initDay() {
+    gameState.dailyDockFees = 0;
+    gameState.dailyTips = 0;
+    gameState.dailyDockhandTips = {};
     gameState.timeMinutes = 480;
     gameState.selectedBoat = null;
     gameState.isPaused = false;
@@ -449,6 +455,7 @@ function handleCanvasClick(e) {
                     if (qIndex !== -1) gameState.incomingQueue.splice(qIndex, 1);
 
                     gameState.money += boat.fee;
+                    gameState.dailyDockFees += boat.fee;
                     gameState.selectedBoat = null;
                     render();
                 } else {
@@ -479,8 +486,9 @@ function checkEndOfDay() {
     } else {
         summary.innerHTML = `⚠️ <strong>Sunset Reached!</strong> ${unparked} vessels were left unparked in the queue.`;
     }
-    
     modal.classList.remove('hidden');
+    renderDailyRevenue();
+    
 }
 
 function manualEndDay() {
@@ -526,8 +534,8 @@ function endDay(success = false) {
     summary.innerHTML = `⚠️ <strong>Day Ended Early!</strong>
         ${unparked} vessels were left unparked.`;
 }
-    
     modal.classList.remove('hidden');
+    renderDailyRevenue();
 }
 
 function buySlip() {
@@ -542,4 +550,44 @@ function startNextDay() {
     resetStaff();
     closeHiring();
     initDay();
+}
+
+function renderDailyRevenue() {
+    const total = gameState.dailyDockFees + gameState.dailyTips;
+
+    let dockhandBreakdown = "";
+
+    staff.forEach(d => {
+        const tips = gameState.dailyDockhandTips[d.name] || 0;
+
+        dockhandBreakdown += `
+            <div class="revenue-row">
+                <span>${d.name}</span>
+                <span>$${tips.toLocaleString()}</span>
+            </div>
+        `;
+    });
+
+    document.getElementById('daily-revenue').innerHTML = `
+        <h3>Daily Revenue — Day ${gameState.day}</h3>
+
+        <div class="revenue-row">
+            <span>Dock Fees</span>
+            <span>$${gameState.dailyDockFees.toLocaleString()}</span>
+        </div>
+
+        <div class="revenue-row">
+            <span>Total Tips</span>
+            <span>$${gameState.dailyTips.toLocaleString()}</span>
+        </div>
+
+        <div class="revenue-row revenue-total">
+            <span>Total Earned Today</span>
+            <span>$${total.toLocaleString()}</span>
+        </div>
+
+        <h3>Dockhand Earnings</h3>
+
+        ${dockhandBreakdown}
+    `;
 }

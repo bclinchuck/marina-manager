@@ -39,11 +39,27 @@
         </div>
     </div>
 
+    <!-- Slip Purchase Modal -->
+    <div id="slip-purchase-modal" class="modal hidden">
+        <div class="modal-content">
+            <h2 id="slip-purchase-title"></h2>
+
+            <p id="slip-purchase-message"></p>
+
+            <p id="slip-purchase-details"></p>
+
+            <button onclick="closeSlipPurchase()">
+                Continue
+            </button>
+        </div>
+    </div>
+
         <!-- End of Day / Shop Modal -->
         <div id="shop-modal" class="modal hidden">
             <div class="modal-content">
                 <h2>End of Day Summary</h2>
                 <p id="summary-text"></p>
+                <div id="daily-revenue"></div>
                 <h3>Dockmaster Upgrade Shop</h3>
                 
     <button onclick="openHiring(false)">Hire a dockhand</button>
@@ -55,6 +71,12 @@
     <div id="hire-modal" class="modal hidden">
         <div class="modal-content hire">
             <h2 id="hire-title"></h2>
+            <div class="hiring-info">
+                <strong>Understanding Dockhand Ratings</strong>
+                <p><b>Experience:</b> Faster vessel servicing.</p>
+                <p><b>Service:</b> 10% higher tip chances per additional star.</p>
+                <p><b>Speed:</b> Faster movement around the marina.</p>
+            </div>
             <div id="candidates"></div>
             <button id="hire-cancel" onclick="closeHiring()">Back without hiring</button>
         </div>
