@@ -16,6 +16,7 @@ const NAMES = [
   'Tyler', 'Hannah', 'Chase', 'Marshall', 'Zack', 'Christian', 'McCall'
 ];
 const DIRS = { down: 0, left: 1, right: 2, up: 3 };
+const MAX_STAFF = 6;
 let staff = [];
 let toast = { text: '', until: 0 };
 let hiringCandidates = [];
@@ -27,7 +28,38 @@ const showToast = text => { toast = { text, until: performance.now() + 2800 }; }
 // Price grows faster than the rating, with a random 15% either way
 function hireCost(c) {
     const avg = (c.experience + c.service + c.speed) / 3;
-    return Math.round((150 + 100 * Math.pow(avg, 1.5)) * (0.85 + Math.random() * 0.3) / 10) * 10;
+
+    const prices = [700, 1250, 2450, 4700, 8400];
+    const lower = Math.floor(avg) - 1;
+    const upper = Math.min(lower + 1, 4);
+
+    const base = prices[lower] +
+        (prices[upper] - prices[lower]) *
+        (avg - Math.floor(avg));
+
+    return Math.round(
+        base * (0.85 + Math.random() * 0.3) / 10
+    ) * 10;
+}
+
+function randomRating(min = 1, max = 5) {
+    const weights = [15, 30, 35, 17, 3];
+
+    let total = 0;
+
+    for (let i = min; i <= max; i++) {
+        total += weights[i - 1];
+    }
+
+    let roll = Math.random() * total;
+
+    for (let i = min; i <= max; i++) {
+        roll -= weights[i - 1];
+
+        if (roll < 0) return i;
+    }
+
+    return max;
 }
 
 // Named dockhands have their own sprites (rows in dockhands.png, 3 per person)
@@ -44,12 +76,16 @@ function makeCandidate(min, max) {
     recentNames.push(name);
 
     const c = { name, look: SPECIAL_LOOKS[name] ?? rand(0, 1),
-        experience: rand(min, max), service: rand(min, max), speed: rand(min, max) };
+        experience: randomRating(min, max),
+        service: randomRating(min, max),
+        speed: randomRating(min, max)
+    };
     c.cost = hireCost(c);
     return c;
 }
 
 function openHiring(isFree) {
+    if (staff.length >= MAX_STAFF) return;
     if (lastHiringDay !== gameState.day || isFree) {
         hiringCandidates = [0, 1, 2].map(() =>
             isFree ? makeCandidate(2, 4) : makeCandidate(1, 5)
@@ -81,13 +117,24 @@ function openHiring(isFree) {
             </div>
             <em>${c.hired ? 'HIRED' : (isFree ? 'Free' : '$' + c.cost)}</em>`;
         card.onclick = () => {
-            if (c.hired) return;
+            if (c.hired || staff.length >= MAX_STAFF) return;
             if (!isFree) gameState.money -= c.cost;
             c.hired = true;
             if (isFree) {
                 lastHiringDay = -1;
             }
-            staff.push({ ...c, ...HOME, state: 'idle', path: [], dir: 'down', slip: null, timeLeft: 0 });
+            staff.push({
+                ...c,
+                ...HOME,
+                state: 'idle',
+                path: [],
+                dir: 'down',
+                slip: null,
+                timeLeft: 0,
+                lifetimeTips: 0
+            });
+
+            updateEmployeeButtons();
             modal.classList.add('hidden');
             // During the end-of-day shop the game stays paused
             gameState.isPaused = !document.getElementById('shop-modal').classList.contains('hidden');
@@ -159,6 +206,7 @@ function startTending(d) {
     }
 
     if (tip > 0) {
+        d.lifetimeTips = (d.lifetimeTips || 0) + tip;
         gameState.money += tip;
         gameState.dailyTips += tip;
         if (!gameState.dailyDockhandTips[d.name]) {
@@ -237,4 +285,121 @@ function drawStaff() {
         ctx.fillStyle = '#facc15';
         ctx.fillText(toast.text, 402, 524, 296);
     }
+}
+
+function updateEmployeeButtons() {
+    const hireBtn = document.getElementById('hire-staff-btn');
+    const manageBtn = document.getElementById('manage-staff-btn');
+
+    hireBtn.disabled = staff.length >= MAX_STAFF;
+
+    hireBtn.innerText = staff.length >= MAX_STAFF
+        ? 'Maximum Dockhands Reached (6/6)'
+        : `Hire a Dockhand (${staff.length}/6)`;
+
+    manageBtn.innerText =
+        `Manage Employees (${staff.length}/6)`;
+}
+
+function openEmployees() {
+    const shop = document.getElementById('shop-modal');
+
+    if (shop.classList.contains('hidden')) return;
+
+    const modal = document.getElementById('employee-modal');
+    const list = document.getElementById('employee-list');
+
+    document.getElementById('employee-count').innerText =
+        `${staff.length} / ${MAX_STAFF} Dockhands Employed`;
+
+    list.innerHTML = '';
+
+    const stars = n => '★'.repeat(n) + '☆'.repeat(5 - n);
+
+    if (staff.length === 0) {
+        list.innerHTML = '<p>No employees currently hired.</p>';
+    }
+
+    staff.forEach((d, index) => {
+        const card = document.createElement('div');
+        card.className = 'employee-card';
+
+        card.innerHTML = `
+            <span class="face" style="
+                background-position: 0 ${-d.look * 3 * 130}px">
+            </span>
+
+            <div class="employee-details">
+                <h3>${d.name}</h3>
+
+                <p>Experience:
+                    <b>${stars(d.experience)}</b>
+                </p>
+
+                <p>Service:
+                    <b>${stars(d.service)}</b>
+                </p>
+
+                <p>Speed:
+                    <b>${stars(d.speed)}</b>
+                </p>
+
+                <p class="lifetime-tips">
+                    Lifetime Tips:
+                    $${(d.lifetimeTips || 0).toLocaleString()}
+                </p>
+
+                <button class="fire-btn"
+                    onclick="confirmFire(${index})">
+                    Fire Employee
+                </button>
+
+                <div class="fire-confirm hidden"
+                    id="fire-confirm-${index}">
+
+                    <p>Fire ${d.name}? No refund will be issued.</p>
+
+                    <button class="fire-btn"
+                        onclick="fireEmployee(${index})">
+                        Confirm
+                    </button>
+
+                    <button onclick="cancelFire(${index})">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        `;
+
+        list.appendChild(card);
+    });
+
+    modal.classList.remove('hidden');
+}
+
+function closeEmployees() {
+    document.getElementById('employee-modal')
+        .classList.add('hidden');
+}
+
+function confirmFire(index) {
+    document.getElementById(`fire-confirm-${index}`)
+        .classList.remove('hidden');
+}
+
+function cancelFire(index) {
+    document.getElementById(`fire-confirm-${index}`)
+        .classList.add('hidden');
+}
+
+function fireEmployee(index) {
+    if (document.getElementById('shop-modal')
+        .classList.contains('hidden')) return;
+
+    if (!staff[index]) return;
+
+    staff.splice(index, 1);
+
+    updateEmployeeButtons();
+    openEmployees();
 }

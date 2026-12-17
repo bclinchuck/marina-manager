@@ -62,7 +62,13 @@
                 <div id="daily-revenue"></div>
                 <h3>Dockmaster Upgrade Shop</h3>
                 
-    <button onclick="openHiring(false)">Hire a dockhand</button>
+    <button id="hire-staff-btn" onclick="openHiring(false)">
+        Hire a Dockhand
+    </button>
+
+    <button id="manage-staff-btn" onclick="openEmployees()">
+        Manage Employees
+    </button>
                 <button id="next-day-btn" onclick="startNextDay()">Start Next Day</button>
             </div>
         </div>
@@ -82,6 +88,25 @@
         </div>
     </div>
 
+    <!-- Employee Management Modal -->
+    <div id="employee-modal" class="modal hidden">
+        <div class="modal-content employees">
+
+            <h2>Employee Management</h2>
+
+            <p id="employee-count"></p>
+
+            <div id="employee-list"></div>
+
+            <button onclick="closeEmployees()">
+                Back to Upgrade Shop
+            </button>
+
+        </div>
+    </div>
+
+
+    
     <script src="staff.js"></script>
     <script src="script.js"></script>
 </body>

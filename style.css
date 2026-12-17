@@ -211,3 +211,101 @@ body {
     font-weight: bold;
     margin: 8px 0;
 }
+
+/* Employee Management */
+
+#employee-modal {
+    z-index: 110;
+}
+
+.modal-content.employees {
+    width: 650px;
+    max-width: 95vw;
+    max-height: 90vh;
+}
+
+#employee-count {
+    color: #38bdf8;
+    font-weight: bold;
+}
+
+#employee-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    overflow-y: auto;
+    min-height: 0;
+    padding: 5px;
+}
+
+.employee-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #111827;
+    border: 1px solid #475569;
+    border-radius: 8px;
+    padding: 12px;
+    text-align: left;
+}
+
+.employee-card .face {
+    flex-shrink: 0;
+}
+
+.employee-details {
+    flex: 1;
+    font-size: 12px;
+    min-width: 0;
+}
+
+.employee-details h3 {
+    color: #f8fafc;
+    margin-bottom: 8px;
+}
+
+.employee-details p {
+    margin: 5px 0;
+}
+
+.employee-details b {
+    color: #facc15;
+}
+
+.lifetime-tips {
+    color: #4ade80;
+    font-weight: bold;
+}
+
+.modal-content .fire-btn {
+    background: #991b1b;
+    color: white;
+    font-size: 11px;
+    padding: 8px;
+    margin-top: 8px;
+}
+
+.modal-content .fire-btn:hover {
+    background: #dc2626;
+}
+
+.fire-confirm {
+    margin-top: 10px;
+    color: #fca5a5;
+}
+
+.fire-confirm.hidden {
+    display: none;
+}
+
+#hire-staff-btn:disabled {
+    background: #475569;
+    color: #94a3b8;
+    cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+    #employee-list {
+        grid-template-columns: 1fr;
+    }
+}

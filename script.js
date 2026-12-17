@@ -596,6 +596,7 @@ function startNextDay() {
 }
 
 function renderDailyRevenue() {
+    updateEmployeeButtons();
     const total = gameState.dailyDockFees + gameState.dailyTips;
 
     let dockhandBreakdown = "";
