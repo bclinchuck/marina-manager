@@ -161,6 +161,7 @@ function initDay() {
             beam: beam,
             fee: 150 + (gameState.day * 25) + (loa * 2), // Fee now scales with size
             arrivalTime: arrivalTime,
+            patience: rand(60, 120),
             isShortStay: isShortStay,
             stayDuration: stayDuration,
             dockedAt: null
@@ -187,6 +188,21 @@ function gameLoop(now) {
         while (gameState.dayBoatsPool.length > 0 && gameState.dayBoatsPool[0].arrivalTime <= gameState.timeMinutes) {
             gameState.incomingQueue.push(gameState.dayBoatsPool.shift());
         }
+        // Remove vessels that have run out of patience
+        gameState.incomingQueue = gameState.incomingQueue.filter(boat => {
+            const waited = gameState.timeMinutes - boat.arrivalTime;
+
+            if (waited >= boat.patience) {
+                if (gameState.selectedBoat === boat) {
+                    gameState.selectedBoat = null;
+                }
+
+                showToast(`${boat.name} left due to waiting too long!`);
+                return false;
+            }
+
+            return true;
+        });
         updateStaff(minutes);
         if (gameState.timeMinutes >= gameState.maxTimeMinutes) {
             checkEndOfDay();
@@ -294,6 +310,30 @@ function drawMarinaCanvas() {
         const stayBadge = boat.isShortStay ? '⏱️ Fueling' : '🌙 Transient';
         ctx.fillStyle = boat.isShortStay ? '#fbbf24' : '#38bdf8';
         ctx.fillText(stayBadge, bx + 6, by + 54);
+        // Customer patience bar
+        const waited = gameState.timeMinutes - boat.arrivalTime;
+        const patienceLeft = Math.max(0, 1 - waited / boat.patience);
+
+        const barX = bx + 6;
+        const barY = by + 59;
+        const barW = listW - 22;
+        const barH = 4;
+
+        // Empty bar background
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(barX, barY, barW, barH);
+
+        // Change color based on remaining patience
+        if (patienceLeft > 0.5) {
+            ctx.fillStyle = '#4ade80';
+        } else if (patienceLeft > 0.2) {
+            ctx.fillStyle = '#facc15';
+        } else {
+            ctx.fillStyle = '#f87171';
+        }
+
+        // Remaining patience
+        ctx.fillRect(barX, barY, barW * patienceLeft, barH);
     });
 
     // --- Render Manually Positioned Decorative Docks ---
@@ -414,9 +454,12 @@ function drawMarinaCanvas() {
 
 function handleCanvasClick(e) {
     const rect = canvas.getBoundingClientRect();
-    const clickX = e.clientX - rect.left;
-    const clickY = e.clientY - rect.top;
 
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+
+    const clickX = (e.clientX - rect.left) * scaleX;
+    const clickY = (e.clientY - rect.top) * scaleY;
     if (clickX >= 13 && clickX <= 186 && clickY >= 98 && clickY <= 563) {
         const index = Math.floor((clickY - 106) / 72);
         if (gameState.incomingQueue[index] && index < 6) {

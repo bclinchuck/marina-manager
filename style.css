@@ -15,8 +15,9 @@ body {
 }
 
 #game-container {
-    width: 1060px;
-    height: 610px;
+    width: min(98vw, calc(96vh * 1060 / 610));
+    height: auto;
+    aspect-ratio: 1060 / 610;
     background-color: #111827;
     border-radius: 12px;
     box-shadow: 0 25px 30px -5px rgb(0 0 0 / 0.7);
@@ -48,6 +49,7 @@ body {
 }
 
 #map-panel {
+    width: 100%;
     background-color: #162032;
     border: 1px solid #334155;
     border-radius: 8px;
@@ -59,6 +61,9 @@ body {
 }
 
 #marina-canvas {
+    width: 100%;
+    height: auto;
+    display: block;
     border-radius: 4px;
     cursor: crosshair;
 }

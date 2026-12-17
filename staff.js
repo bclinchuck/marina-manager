@@ -38,6 +38,8 @@ function makeCandidate(min, max) {
     // No repeats: skip hired names and the other two cards on this screen
     const taken = [...staff.map(d => d.name), ...recentNames.slice(-2)];
     const pool = NAMES.filter(n => !taken.includes(n));
+    //Test the new sprite characters
+    //const pool = Object.keys(SPECIAL_LOOKS).filter(n => !taken.includes(n));
     const name = pool[rand(0, pool.length - 1)];
     recentNames.push(name);
 
@@ -157,6 +159,7 @@ function startTending(d) {
     }
 
     if (tip > 0) {
+        gameState.money += tip;
         gameState.dailyTips += tip;
         if (!gameState.dailyDockhandTips[d.name]) {
             gameState.dailyDockhandTips[d.name] = 0;
