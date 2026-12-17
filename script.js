@@ -505,7 +505,7 @@ function handleCanvasClick(e) {
                     showToast(`⚠️ Vessel too large for Slip ${clickedSlip.id}! Requires ${boat.loa}ft LOA / ${boat.beam}ft Beam.`);
                 }
             } else {
-                alert("Click a boat in your incoming queue first to select it, then click an open slip!");
+                showToast("⚠️ Select an incoming vessel first!");
             }
         }
     }
