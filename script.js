@@ -161,7 +161,7 @@ function initDay() {
             beam: beam,
             fee: 150 + (gameState.day * 25) + (loa * 2), // Fee now scales with size
             arrivalTime: arrivalTime,
-            patience: rand(60, 120),
+            patience: rand(100, 350),
             isShortStay: isShortStay,
             stayDuration: stayDuration,
             dockedAt: null
