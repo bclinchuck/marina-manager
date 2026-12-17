@@ -1,6 +1,11 @@
 // Dockhands: hiring, ratings, movement and tending
 const WALK_Y = 108;                       // top walkway
-const HOME = { x: 630, y: WALK_Y };
+function randomWaitingSpot() {
+    return {
+        x: rand(280, 920),
+        y: WALK_Y
+    };
+}
 const NAMES = [
   'Liam', 'Noah', 'Oliver', 'Theodore', 'James', 'Henry', 'Mateo', 'Elijah', 'Lucas', 'William',
   'Benjamin', 'Levi', 'Ezra', 'Sebastian', 'Jack', 'Daniel', 'Samuel', 'Michael', 'Grayson', 'Ethan',
@@ -125,7 +130,7 @@ function openHiring(isFree) {
             }
             staff.push({
                 ...c,
-                ...HOME,
+                ...randomWaitingSpot(),
                 state: 'idle',
                 path: [],
                 dir: 'down',
@@ -161,9 +166,12 @@ const slipSpot = slip => ({ x: slip.x < 500 ? 252 : 952, y: slip.y + 38 });
 // Sends the closest free dockhand. Returns false if everyone is busy.
 function assignDockhand(slip) {
     const spot = slipSpot(slip);
-    const distance = d => Math.abs(d.x - spot.x) + Math.abs(d.y - spot.y);
-    const d = staff.filter(isFree).sort((a, b) => distance(a) - distance(b))[0];
-    if (!d) return false;
+
+    const available = staff.filter(isFree);
+
+    if (available.length === 0) return false;
+
+    const d = available[rand(0, available.length - 1)];
     d.state = 'going';
     d.slip = slip;
     d.path = pathTo(d, spot.x, spot.y);
@@ -219,10 +227,16 @@ function startTending(d) {
 }
 
 function release(d) {
-    if (d.slip.occupiedBy && d.slip.occupiedBy.isShortStay) d.slip.occupiedBy = null;
+    if (d.slip.occupiedBy && d.slip.occupiedBy.isShortStay) {
+        d.slip.occupiedBy = null;
+    }
+
     d.slip = null;
     d.state = 'returning';
-    d.path = pathTo(d, HOME.x + staff.indexOf(d) * 28, HOME.y);
+
+    const spot = randomWaitingSpot();
+
+    d.path = pathTo(d, spot.x, spot.y);
 }
 
 // minutes = game minutes since the last frame
@@ -254,7 +268,14 @@ function updateStaff(minutes) {
 }
 
 function resetStaff() {
-    staff.forEach((d, i) => Object.assign(d, { x: HOME.x + i * 28, y: HOME.y, state: 'idle', path: [], slip: null, dir: 'down' }));
+    staff.forEach(d => Object.assign(d, {
+        ...randomWaitingSpot(),
+        state: 'idle',
+        path: [],
+        slip: null,
+        dir: 'down',
+        timeLeft: 0
+    }));
 }
 
 function drawStaff() {

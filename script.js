@@ -12,14 +12,14 @@ let gameState = {
     // Pre-defined slip slots matching your background map's dock locations
     slips: [
         { id: 1, x: 267, y: 120, w: 130, h: 40, maxLoa: 100, maxBeam: 23, isUnlocked: true, cost: 0, occupiedBy: null },
-        { id: 2, x: 267, y: 191, w: 130, h: 40, maxLoa: 50, maxBeam: 16, isUnlocked: true, cost: 0, occupiedBy: null },
-        { id: 3, x: 267, y: 262, w: 130, h: 40, maxLoa: 50, maxBeam: 16, isUnlocked: true, cost: 0, occupiedBy: null },
-        { id: 4, x: 267, y: 333, w: 130, h: 40, maxLoa: 70, maxBeam: 18, isUnlocked: true, cost: 0, occupiedBy: null },
+        { id: 2, x: 267, y: 191, w: 130, h: 40, maxLoa: 80, maxBeam: 19, isUnlocked: true, cost: 0, occupiedBy: null },
+        { id: 3, x: 267, y: 262, w: 130, h: 40, maxLoa: 80, maxBeam: 19, isUnlocked: true, cost: 0, occupiedBy: null },
+        { id: 4, x: 267, y: 333, w: 130, h: 40, maxLoa: 70, maxBeam: 23, isUnlocked: true, cost: 0, occupiedBy: null },
         { id: 5, x: 809, y: 120, w: 130, h: 40, maxLoa: 100, maxBeam: 23, isUnlocked: false, cost: 1000, occupiedBy: null },
-        { id: 6, x: 809, y: 191, w: 130, h: 40, maxLoa: 50, maxBeam: 16, isUnlocked: false, cost: 1500, occupiedBy: null },
-        { id: 7, x: 809, y: 262, w: 130, h: 40, maxLoa: 50, maxBeam: 14, isUnlocked: false, cost: 1750, occupiedBy: null },
-        { id: 8, x: 809, y: 333, w: 130, h: 40, maxLoa: 50, maxBeam: 14, isUnlocked: false, cost: 2000, occupiedBy: null },
-        { id: 9, x: 809, y: 404, w: 130, h: 40, maxLoa: 50, maxBeam: 16, isUnlocked: false, cost: 2350, occupiedBy: null },
+        { id: 6, x: 809, y: 191, w: 130, h: 40, maxLoa: 80, maxBeam: 19, isUnlocked: false, cost: 1500, occupiedBy: null },
+        { id: 7, x: 809, y: 262, w: 130, h: 40, maxLoa: 70, maxBeam: 16, isUnlocked: false, cost: 1750, occupiedBy: null },
+        { id: 8, x: 809, y: 333, w: 130, h: 40, maxLoa: 70, maxBeam: 16, isUnlocked: false, cost: 2000, occupiedBy: null },
+        { id: 9, x: 809, y: 404, w: 130, h: 40, maxLoa: 80, maxBeam: 19, isUnlocked: false, cost: 2350, occupiedBy: null },
         { id: 10, x: 809, y: 465, w: 130, h: 40, maxLoa: 150, maxBeam: 25, isUnlocked: false, cost: 2500, occupiedBy: null },
     ],
     // --- MANUALLY POSITION YOUR DOCKS HERE FOR AESTHETICS ---
